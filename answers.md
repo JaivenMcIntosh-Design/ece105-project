@@ -98,7 +98,9 @@ Because Rastrigin(2)([0.00475147, 0.00495285]) is near 0 (not 1.298), the second
 or else the personal bests would move with the particles. Delete that `.copy()`, then run `pytest`
 and `run_demo.py`. Does anything change? Explain why. (Hint: does `step` change the array `self.X` in
 place, or make a new array?) Put `.copy()` back.
+        No. pytest still passes (4 passed) and run_demo.py produces the exact same numbers and plot (best=7.551e-06
 
+        n Swarm.step (pso/swarm.py:69), the line self.X = np.clip(self.X + self.V, self.f.lower, self.f.upper) creates a new NumPy array and reassigns self.X to it. it does not modify the original array in place. Because self.P keeps pointing to the original starting array, self.P and self.X are already separate objects after the very first step  so the personal bests never shift with the particles.
 ## 1.5 Who calls whom (3 points)
 
 Ask an AI tool for the call graph of one run of `run_demo.py`: which functions and methods call which
@@ -106,12 +108,86 @@ Ask an AI tool for the call graph of one run of `run_demo.py`: which functions a
 here, exactly as it gave it. Then check every edge in the code. List the edges it got right, the ones
 it missed, and the ones it made up, each with the line of code that shows it.
 
+        Here is the call graph for one run of run_demo.py (covering the pso package functions, methods, and dunder methods):
+
+run_demo.py
+
+→ Rastrigin.__init__
+
+→ Objective.__init__
+
+→ Swarm.__init__
+
+→ Objective.__call__ (via f(self.X))
+
+→ Rastrigin.value
+
+→ Swarm.best_value
+
+→ Swarm.run
+
+→ Swarm.step
+
+→ Swarm.inertia
+
+→ Objective.__call__ (via self.f(self.X))
+
+→ Rastrigin.value
+
+→ Swarm.best_value
+
+→ Swarm.best
+
+→ Swarm.best_value
+
+→ Swarm.__repr__ (via print(swarm) and f"{swarm!r}")
+
+→ Objective.__repr__ (via {self.f!r})
+
+→ Swarm.__len__ (via len(self))
+
+→ Swarm.best_value
+
+→ plot_function
+
+→ plot_swarm
+
+→ Swarm.best
+
+→ Swarm.best_value
+
+                what it got right :
+                run_demo.py:12 → Rastrigin.__init__ → Objective.__init__ (pso/functions.py:80)
+
+run_demo.py:13 → Swarm.__init__ → Objective.__call__ (pso/swarm.py:42) → Rastrigin.value (pso/functions.py:38)
+
+Swarm.__init__ → Swarm.best_value (pso/swarm.py:45)
+
+run_demo.py:17 → Swarm.run → Swarm.step (pso/swarm.py:81)
+
+Swarm.step → Swarm.inertia (pso/swarm.py:65), Objective.__call__ (pso/swarm.py:70), and Swarm.best_value (pso/swarm.py:76)
+
+Swarm.run → Swarm.best (pso/swarm.py:82) → Swarm.best_value (pso/swarm.py:86)
+
+run_demo.py:18, 24 → Swarm.__repr__ → Objective.__repr__ (pso/swarm.py:52), Swarm.__len__ (pso/swarm.py:52), and Swarm.best_value (pso/swarm.py:53)
+
+run_demo.py:19 → plot_function and run_demo.py:20 → plot_swarm
+
+run_demo.py:22 → Swarm.best → Swarm.best_value (pso/swarm.py:86)
+
+        what it missed :
+        plot_function → Objective.__call__ (which calls Rastrigin.value) at pso/plots.py:15
+
+plot_swarm → Swarm.best (which calls Swarm.best_value) at pso/plots.py:25
+
+did not make upany edges.
 ## 1.6 When the AI was wrong (2 points)
 
 Describe one place in Part 1 where an AI answer was wrong, vague, or misleading, and how you found
 out. If you never caught it out, say so, quote the answer you checked most carefully, and say how you
 checked it.
 
+        In Part 1.5, the AI's call graph for run_demo.py was incomplete: it listed run_demo.py -> plot_function and run_demo.py -> plot_swarm, but treated both plotting functions as dead ends because I had not pasted pso/plots.py into the prompt. I caught this by running run_demo.py with Python's sys.setprofile to trace every function call inside the project. The profiler output showed two edges the AI missed: plot_function calls Objective.__call__ (which calls Rastrigin.value) at pso/plots.py:15, and plot_swarm calls Swarm.best (which calls Swarm.best_value) at pso/plots.py:25
 ## Part 2: a test that fails
 
 Pick one of your Part 2 tests. Break the code on purpose (for example, remove the `np.clip` of the

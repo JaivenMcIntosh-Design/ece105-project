@@ -17,3 +17,24 @@ def test_booth_by_hand():
 def test_sphere_by_hand():
     f = Sphere(dim=3)
     assert f([1, 2, 3]) == pytest.approx([14])     # one point: 1 + 4 + 9
+
+def test_known_minimum():
+    for f in [Sphere(3), Booth(), Rastrigin(4)]:
+        assert f(f.x_min) == pytest.approx([f.f_min])
+
+
+def test_one_value_per_row():
+    rng = np.random.default_rng(0)
+    for f in [Sphere(3), Booth(), Rastrigin(4)]:
+        X = rng.uniform(f.lower, f.upper, size=(7, f.dim))
+        vals = f(X)
+        assert vals.shape == (7,)
+
+
+# custom test 1: repr of each test function and wrong-dimension error
+def test_repr_and_wrong_dim():
+    assert repr(Sphere(3)) == "Sphere(dim=3)"
+    assert repr(Booth()) == "Booth(dim=2)"
+    assert repr(Rastrigin(4)) == "Rastrigin(dim=4)"
+    with pytest.raises(ValueError):
+        Booth()([1, 2, 3])

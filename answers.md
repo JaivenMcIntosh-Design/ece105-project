@@ -193,3 +193,38 @@ checked it.
 Pick one of your Part 2 tests. Break the code on purpose (for example, remove the `np.clip` of the
 positions in `step`), run `pytest`, and paste the failure here. Then undo the change. Which test
 caught it, and what did its message tell you?
+
+Output:
+(ece105) jaivenmcintosh@Jaivens-Air Project_Code % pytest
+==================== test session starts ====================
+platform darwin -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0
+rootdir: /Users/jaivenmcintosh/PSO_MCINTOSH/Project_Code
+configfile: pyproject.toml
+testpaths: tests
+collected 12 items                                          
+
+tests/test_functions.py .....                         [ 41%]
+tests/test_swarm.py ..F....                           [100%]
+
+========================= FAILURES ==========================
+______________________ test_in_bounds _______________________
+
+    def test_in_bounds():
+        f = Rastrigin(3)
+        swarm = Swarm(f, seed=0)
+        for _ in range(50):
+            swarm.step()
+>           assert np.all(swarm.X >= f.lower)
+E           assert np.False_
+E            +  where np.False_ = <function all at 0x106f0f8b0>(array([[ 2.1927934 , -0.30938405, -5.40400479],\n       [-2.90275701,  1.15988725,  2.17861711],\n       [-0.11612209,  ...4784348,  0.87844558],\n       [ 0.63641773,  1.43665567,  0.11410307],\n       [ 2.37629119, -1.89508984,  1.85265965]]) >= -5.12)
+E            +    where <function all at 0x106f0f8b0> = np.all
+E            +    and   array([[ 2.1927934 , -0.30938405, -5.40400479],\n       [-2.90275701,  1.15988725,  2.17861711],\n       [-0.11612209,  ...4784348,  0.87844558],\n       [ 0.63641773,  1.43665567,  0.11410307],\n       [ 2.37629119, -1.89508984,  1.85265965]]) = Swarm(Rastrigin(dim=3), n_particles=30, t=1, best=22.81).X
+E            +    and   -5.12 = Rastrigin(dim=3).lower
+
+tests/test_swarm.py:30: AssertionError
+================== short test summary info ==================
+FAILED tests/test_swarm.py::test_in_bounds - assert np.False_
+=============== 1 failed, 11 passed in 0.52s ========
+
+
+- Removing np.clip caused test_in_bounds to fail at tests/test_swarm.py:30 (assert np.all(swarm.X >= f.lower)) on step t=1, showing a particle moved to -5.404, outside Rastrigin's lower bound of -5.12

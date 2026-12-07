@@ -10,13 +10,13 @@ is required. Using AI without logging it is an academic integrity violation (syl
 
 ## Entry 1
 
-- Date, and the part it was for (for example: 11/14, Part 1.2): 11/29, Setup & Part 1.1–1.4
+- Date and part: 11/28, Setup & Part 1.1–1.4
 - Tool: Gemini
 - My prompt:
 
   Asked for step-by-step guidance on setting up the repository, verifying `pytest` and `run_demo.py`, working through Part 1.1–1.4 (including why removing `.copy()` in `self.P = self.X.copy()` does not change anything), and fixing a `SyntaxError` in `pso/swarm.py` plus untracked starter files in Git.
 
-- Its answer (or a link):
+- Its answer:
 
   Explained that `Swarm.step` reassigns `self.X` to a new array via `np.clip(...)` rather than modifying it in place, pointed out the accidental extra comma before `.copy()` on line 86 of `pso/swarm.py`, and gave the Git commands to commit the starter code to `main` and sync the `answers` branch.
 
@@ -26,13 +26,13 @@ is required. Using AI without logging it is an academic integrity violation (syl
 
 ## Entry 2
 
-- Date, and the part it was for (for example: 11/14, Part 1.2): 11/29, Part 1.5 & 1.6
+- Date and part: 11/29, Part 1.5 & 1.6
 - Tool: Gemini
 - My prompt:
 
   Pasted `run_demo.py` and asked for the call graph of one run of `run_demo.py` for Part 1.5, a command to verify the call edges, and a draft for Part 1.6.
 
-- Its answer (or a link):
+- Its answer:
 
   Generated a bulleted call graph starting from `run_demo.py` through `Rastrigin`, `Objective`, `Swarm`, `plot_function`, and `plot_swarm`, and provided a one-line Python `sys.setprofile` command to trace all calls inside the project folder.
 
@@ -42,16 +42,56 @@ is required. Using AI without logging it is an academic integrity violation (syl
 
 ## Entry 3
 
-- Date, and the part it was for (for example: 11/14, Part 1.2): 11/29, Part 2
+- Date and part: 11/29, Part 2
 - Tool: Gemini
 - My prompt:
 
   Pasted `tests/test_functions.py` and `tests/test_swarm.py` and asked for the required Part 2 unit tests plus two custom tests, and how to test an intentional failure.
 
-- Its answer (or a link):
+- Its answer:
 
   Provided `test_known_minimum`, `test_one_value_per_row`, and `test_repr_and_wrong_dim` for `tests/test_functions.py`, and `test_in_bounds`, `test_history_never_increases`, `test_same_seed_same_result`, `test_finds_sphere_minimum`, and `test_personal_best_and_copy` for `tests/test_swarm.py`. Suggested temporarily removing `np.clip` in `pso/swarm.py` to confirm `test_in_bounds` catches it.
 
 - What I accepted, changed, or rejected, and why; how I checked it:
 
   Added all 8 tests and ran `pytest` (12 passed in 0.37s). Temporarily removed `np.clip` in `pso/swarm.py` and verified `test_in_bounds` failed at `tests/test_swarm.py:30` with a coordinate of `-5.404` below `-5.12`, recorded the output in `answers.md`, restored `pso/swarm.py`, and re-ran `pytest` (12 passed in 0.36s).
+
+## Entry 4
+
+- Date and part: 12/7, Part 3a
+- Tool: Gemini
+- My prompt:
+
+  1. Pasted `pso/functions.py` with the `Ackley` and `Rosenbrock` starter stubs to implement Part 3a and add tests.
+  2. Pasted the `pytest` `ImportError: cannot import name 'Ackley' from 'pso'` error.
+  3. Pasted the `pytest` `SyntaxError: invalid syntax` error on line 14 of `pso/__init__.py`.
+
+- Its answer:
+
+  Implemented `Ackley` and `Rosenbrock` in `pso/functions.py`:
+  ```python
+  class Ackley(Objective):
+      def __init__(self, dim=2):
+          super().__init__(dim, -32.768, 32.768, np.zeros(dim), 0.0)
+
+      def value(self, X):
+          m2 = np.mean(X**2, axis=1)
+          mc = np.mean(np.cos(2 * np.pi * X), axis=1)
+          return -20 * np.exp(-0.2 * np.sqrt(m2)) - np.exp(mc) + 20 + np.e
+
+  class Rosenbrock(Objective):
+      def __init__(self, dim=2):
+          super().__init__(dim, -5.0, 10.0, np.ones(dim), 0.0)
+
+      def value(self, X):
+          return np.sum(100 * (X[:, 1:] - X[:, :-1]**2)**2 + (1 - X[:, :-1])**2, axis=1)
+  ```
+  Added `Ackley(3)` and `Rosenbrock(3)` to `test_known_minimum` and `test_one_value_per_row`, and added `test_ackley_by_hand` and `test_rosenbrock_by_hand` in `tests/test_functions.py`.
+  Exported both classes in `pso/__init__.py` and pointed out the missing commas on line 14:
+  ```python
+  from pso.functions import Objective, Sphere, Booth, Rastrigin, Ackley, Rosenbrock
+  ```
+
+- What I accepted, changed, or rejected, and why; how I checked it:
+
+  Accepted the vectorized `Ackley` and `Rosenbrock` implementations, the unit tests, and the `pso/__init__.py` import line. Fixed my missing commas on line 14 of `pso/__init__.py` and ran `pytest` in the `ece105` environment to confirm all 14 tests pass, including the hand-checked docstring values (`Ackley` at `(0, 0)` and `(1, 1)`, and `Rosenbrock` at `(0, 0)`, `(-1, 1)`, `(2, 2)`, and `(1, 1)`).

@@ -95,3 +95,21 @@ is required. Using AI without logging it is an academic integrity violation (syl
 - What I accepted, changed, or rejected, and why; how I checked it:
 
   Accepted the vectorized `Ackley` and `Rosenbrock` implementations, the unit tests, and the `pso/__init__.py` import line. Fixed my missing commas on line 14 of `pso/__init__.py` and ran `pytest` in the `ece105` environment to confirm all 14 tests pass, including the hand-checked docstring values (`Ackley` at `(0, 0)` and `(1, 1)`, and `Rosenbrock` at `(0, 0)`, `(-1, 1)`, `(2, 2)`, and `(1, 1)`).
+
+
+## Entry 5
+
+- Date and part: 12/7, Part 3b
+- Tool: Gemini
+- My prompt:
+
+  1. Pasted `pso/variants.py` with the `LinearInertiaSwarm` starter stub to implement Part 3b and add tests.
+  2. Pasted the `pytest` `NameError: name 'Swarm' is not defined` and `IndentationError: unexpected indent` errors in `pso/variants.py`.
+
+- Its answer:
+
+  Implemented `LinearInertiaSwarm.__init__` and `LinearInertiaSwarm.inertia` in `pso/variants.py`, exported `LinearInertiaSwarm` in `pso/__init__.py`, and added `test_linear_inertia_schedule` and `test_linear_inertia_finds_sphere_minimum` to `tests/test_swarm.py`. Pointed out the missing `from pso.swarm import Swarm` import and extra indentation in `pso/variants.py`.
+
+- What I accepted, changed, or rejected, and why; how I checked it:
+
+  Accepted the implementation and tests, restored the `Swarm` import and fixed the indentation in `pso/variants.py`, updated `pso/__init__.py` and `tests/test_swarm.py`, and ran `pytest` to confirm all 16 tests pass (including checking `w = 0.9` at `t = 0`, `0.65` at `t = 100`, and `0.4` at `t = 200` and `t = 250`).

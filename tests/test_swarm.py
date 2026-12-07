@@ -3,7 +3,7 @@ Part 2 adds tests here."""
 import numpy as np
 import pytest
 from pso import Swarm, Sphere, Booth, Rastrigin
-
+from pso import Swarm, LinearInertiaSwarm, Sphere, Booth, Rastrigin
 
 
 # given: the dunder methods
@@ -67,3 +67,21 @@ def test_personal_best_and_copy():
     assert np.all(swarm.p_val <= swarm.f(swarm.X) + 1e-12)
     swarm.run(40)
     assert np.all(x == x_before)
+
+def test_linear_inertia_schedule():
+    swarm = LinearInertiaSwarm(Sphere(2), seed=1)
+    assert isinstance(swarm, Swarm)
+    assert swarm.inertia() == pytest.approx(0.9)
+    swarm.run(100)
+    assert swarm.inertia() == pytest.approx(0.65)
+    swarm.run(100)
+    assert swarm.inertia() == pytest.approx(0.4)
+    swarm.run(50)
+    assert swarm.inertia() == pytest.approx(0.4)
+
+
+def test_linear_inertia_finds_sphere_minimum():
+    swarm = LinearInertiaSwarm(Sphere(2), seed=1)
+    x, value = swarm.run(200)
+    assert value < 1e-8
+    assert x == pytest.approx([0.0, 0.0], abs=1e-4)

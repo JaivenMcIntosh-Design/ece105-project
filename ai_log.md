@@ -2,7 +2,7 @@
 
 Your name: Jaiven McIntosh
 
-Tools you used (for example ChatGPT Edu, GitHub Copilot): Gemini
+Tools you used (for example ChatGPT Edu, GitHub Copilot): Gemini google
 
 Add an entry each time you use an AI tool for the project, in any part. Paste the prompt and the
 answer (or a link to the shared conversation), then say what you did with it. Short is fine; honest
@@ -113,3 +113,21 @@ is required. Using AI without logging it is an academic integrity violation (syl
 - What I accepted, changed, or rejected, and why; how I checked it:
 
   Accepted the implementation and tests, restored the `Swarm` import and fixed the indentation in `pso/variants.py`, updated `pso/__init__.py` and `tests/test_swarm.py`, and ran `pytest` to confirm all 16 tests pass (including checking `w = 0.9` at `t = 0`, `0.65` at `t = 100`, and `0.4` at `t = 200` and `t = 250`).
+
+## Entry 6
+
+- Date and part: 12/7, Part 4
+- Tool: Gemini
+- My prompt:
+
+  1. Pasted `pso/experiment.py`, `compare.py`, and `pso/plots.py` to implement `run_trials`, `summarize`, `tests/test_experiment.py`, and `compare.py`.
+  2. Pasted the circular `ImportError` after accidentally pasting `compare.py` into `pso/plots.py`.
+  3. Pasted my `results.md` draft and seed-by-seed outlier output and asked for feedback/edits.
+
+- Its answer:
+
+  Implemented `run_trials` and `summarize` in `pso/experiment.py`, exported them in `pso/__init__.py`, provided unit tests in `tests/test_experiment.py`, and completed `compare.py`. Showed how to restore `pso/plots.py` with `git restore`, provided a one-liner to inspect seed-by-seed gaps on `Ackley` and `Rosenbrock`, and critiqued my `results.md` draft
+
+- What I accepted, changed, or rejected, and why; how I checked it:
+
+  Accepted the code implementations and tests, restored `pso/plots.py`, and ran `pytest` (19 passed in 3.47s) and `python compare.py` to generate `compare.png` and the summary table. Ran the seed-by-seed check to confirm the exact outliers (seed 8 on `Ackley` for `LinearInertiaSwarm`, and seeds 8, 12, and 6 on `Rosenbrock`), and revised my `results.md` Discussion in my own words.
